@@ -60,6 +60,7 @@
   <div class="footer"><a href="/crypto-paper/" style="color:#9db0d1">كل النتائج</a><div class="tiny" id="upd" style="margin-top:6px">...</div><div class="tiny" style="margin-top:6px">الأرصدة محاكاة بأسعار السوق الحقيقية.</div></div>
 </div>
 <script>
+function T(s){if(!s)return"";var d=new Date(String(s).replace(" ","T")+(String(s).length<=16?":00":"")+"Z");if(isNaN(d))return s;var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",day:"2-digit",month:"2-digit",hour:"numeric",minute:"2-digit",hour12:true}).formatToParts(d).forEach(function(x){p[x.type]=x.value});return p.day+"/"+p.month+" "+p.hour+":"+p.minute+" "+(String(p.dayPeriod).toLowerCase()==="am"?"ص":"م")}
 function J(u){return fetch(u+"?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
 function fmt(s){return s?"$"+s.equity.toFixed(2):"..."}
 function pc(s,el){var e=document.getElementById(el);if(!s){e.textContent="يبدأ قريب";return}e.textContent=s.pnl_pct+"%";e.className="tiny "+(s.pnl_pct>=0?"good":"bad")}
@@ -74,15 +75,15 @@ var pos=[],all=[];books.forEach(function(b){Object.entries(b[1].open_positions).
 var cl=all.filter(function(t){return t.side==="SELL"}).length;
 document.getElementById("cnt").textContent=pos.length+" / "+cl;
 var halted=books.some(function(b){return b[1].halted});
-document.getElementById("upd").textContent="آخر تحديث: "+s.updated+" UTC"+(halted?" · أحد الدفاتر متوقف تلقائيا (حد الخسارة)":"");
+document.getElementById("upd").textContent="آخر تحديث: "+T(s.updated)+(halted?" · أحد الدفاتر متوقف تلقائيا (حد الخسارة)":"");
 document.getElementById("mode").textContent=halted?"متوقف جزئيا":"يعمل";document.getElementById("dot").style.background=halted?"#ffb84d":"#24c08b";
 var W={breakout:"اختراق قوي",dip:"نزول وبدأ يرتد",stop:"وقف خسارة",time:"انتهى الوقت",target:"هدف الربح"};
 var PN={BUY:"المستشارين: شراء",SELL:"المستشارين: بيع",HOLD:"المستشارين: انتظار"};
 all.sort(function(a,b){return a.time<b.time?1:-1});
-if(all.length)document.getElementById("tr").innerHTML=all.slice(0,12).map(function(t){return '<div class="row"><span>['+t.s+'] '+t.coin.replace("-USDT","")+" "+(t.side==="BUY"?"شراء":"بيع")+' <span class="tiny">'+(W[t.why]||t.why)+(t.panel&&PN[t.panel]?" · "+PN[t.panel]:"")+" · "+t.time+'</span></span><span class="'+((t.pnl||0)>=0?"good":"bad")+'">'+(t.pnl!==undefined?t.pnl.toFixed(2):"")+"</span></div>"}).join("");
+if(all.length)document.getElementById("tr").innerHTML=all.slice(0,12).map(function(t){return '<div class="row"><span>['+t.s+'] '+t.coin.replace("-USDT","")+" "+(t.side==="BUY"?"شراء":"بيع")+' <span class="tiny">'+(W[t.why]||t.why)+(t.panel&&PN[t.panel]?" · "+PN[t.panel]:"")+" · "+T(t.time)+'</span></span><span class="'+((t.pnl||0)>=0?"good":"bad")+'">'+(t.pnl!==undefined?t.pnl.toFixed(2):"")+"</span></div>"}).join("");
 if(pos.length)document.getElementById("op").innerHTML=pos.map(function(e){return '<div class="row"><span>['+e[0]+'] '+e[1][0].replace("-USDT","")+'</span><span class="tiny">دخول '+e[1][1].entry.toPrecision(4)+"</span></div>"}).join("");
 if(rv){var h=rv.lessons.slice(0,3).map(function(x){return '<div class="tiny" style="margin:6px 0">'+x.replace(/\s*\[راجع:[^\]]*\]/g,"")+"</div>"}).join("");
-h+='<div class="tiny" style="margin-top:6px">آخر مراجعة: '+rv.generated+" UTC</div>";document.getElementById("rv").innerHTML=h}
+h+='<div class="tiny" style="margin-top:6px">آخر مراجعة: '+T(rv.generated)+"</div>";document.getElementById("rv").innerHTML=h}
 })}
 load();setInterval(load,300000);
 </script>
