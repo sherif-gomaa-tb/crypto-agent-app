@@ -51,8 +51,8 @@
     <div class="card"><div class="label">شراء النزول</div><div class="value" id="eq2">...</div><div class="tiny" id="pnl2">...</div></div>
     <div class="card"><div class="label">اختراق بموافقة المستشارين</div><div class="value" id="eq3">...</div><div class="tiny" id="pnl3">...</div></div>
     <div class="card"><div class="label">نزول بموافقة المستشارين</div><div class="value" id="eq4">...</div><div class="tiny" id="pnl4">...</div></div>
-    <div class="card"><div class="label">لو اشتريت وسبت</div><div class="value" id="hold">...</div></div>
-    <div class="card"><div class="label">مفتوحة / مقفولة</div><div class="value" id="cnt" style="font-size:18px">...</div></div>
+    <div class="card"><div class="label">لو اشتريت واحتفظت بالعملات</div><div class="value" id="hold">...</div></div>
+    <div class="card"><div class="label">مفتوحة / مغلقة</div><div class="value" id="cnt" style="font-size:18px">...</div></div>
   </div>
   <div class="section card"><h2>آخر الصفقات</h2><div id="tr"><div class="tiny">لسه مفيش صفقات.</div></div></div>
   <div class="section card"><h2>الصفقات المفتوحة</h2><div id="op"><div class="tiny">مفيش</div></div></div>
@@ -75,7 +75,7 @@ var pos=[],all=[];books.forEach(function(b){Object.entries(b[1].open_positions).
 var cl=all.filter(function(t){return t.side==="SELL"}).length;
 document.getElementById("cnt").textContent=pos.length+" / "+cl;
 var halted=books.some(function(b){return b[1].halted});
-document.getElementById("upd").textContent="آخر تحديث: "+T(s.updated)+(halted?" · أحد الدفاتر متوقف تلقائيا (حد الخسارة)":"");
+document.getElementById("upd").textContent="آخر تحديث: "+T(s.updated)+(halted?" · أحد الحسابات متوقف تلقائيا (حد الخسارة)":"");
 document.getElementById("mode").textContent=halted?"متوقف جزئيا":"يعمل";document.getElementById("dot").style.background=halted?"#ffb84d":"#24c08b";
 var W={breakout:"اختراق قوي",dip:"نزول وبدأ يرتد",stop:"وقف خسارة",time:"انتهى الوقت",target:"هدف الربح"};
 var PN={BUY:"المستشارين: شراء",SELL:"المستشارين: بيع",HOLD:"المستشارين: انتظار"};
