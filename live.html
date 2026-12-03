@@ -46,19 +46,20 @@
 <div class="wrap">
   <div class="top"><div><div class="brand">Crypto Agent</div><div class="sub">مربوط بالمحرك الورقي</div></div><div class="pill" id="mode">ورقي فقط</div></div>
   <div class="hero">
-    <h1>تداول ورقي على أسعار حقيقية</h1>
+    <h1>تداول ورقي على أسعار حقيقية (استراتيجيتين)</h1>
     <p>الأرقام دي جاية من المحرك الشغال كل ساعة على GitHub. مفيش فلوس حقيقية ولا أوامر حقيقية. أي حاجة مكتوب عليها "تجريبي" لسه شكل بس.</p>
     <div class="btns"><button class="danger" onclick="location.href='https://github.com/sherif-gomaa-tb/crypto-paper/actions/workflows/paper.yml'">إيقاف المحرك</button><button class="primary" onclick="load()">تحديث</button></div>
     <div class="tiny" style="margin-top:8px">زر الإيقاف بيفتح صفحة GitHub: ... > Disable workflow. أو قولي أنا وأوقفه.</div>
   </div>
   <div class="stats">
-    <div class="card"><div class="label">الرصيد الورقي</div><div class="value" id="eq">...</div></div>
+    <div class="card"><div class="label">اختراق (Breakout)</div><div class="value" id="eq">...</div><div class="tiny" id="pnl">...</div></div>
+    <div class="card"><div class="label">شراء النزول (Dip)</div><div class="value" id="eq2">...</div><div class="tiny" id="pnl2">...</div></div>
     <div class="card"><div class="label">لو اشتريت وسبت</div><div class="value" id="hold">...</div></div>
-    <div class="card"><div class="label">النتيجة</div><div class="value" id="pnl">...</div></div>
-    <div class="card"><div class="label">صفقات مفتوحة / مقفولة</div><div class="value" id="cnt">...</div></div>
+    <div class="card"><div class="label">مفتوحة / مقفولة</div><div class="value" id="cnt" style="font-size:18px">...</div></div>
   </div>
-  <div class="section card"><h2>آخر الصفقات وسببها</h2><div id="tr"><div class="tiny">لسه مفيش صفقات. المحرك بيشتري بس لما يحصل اختراق قوي، فالانتظار عادي.</div></div></div>
+  <div class="section card"><h2>آخر الصفقات وسببها</h2><div id="tr"><div class="tiny">لسه مفيش صفقات.</div></div></div>
   <div class="section card"><h2>الصفقات المفتوحة</h2><div id="op"><div class="tiny">مفيش</div></div></div>
+  <div class="section card"><h2>المراجعة والدروس <span class="badge">اقتراحات فقط</span></h2><div id="rv"><div class="tiny">لسه أول مراجعة ما اتكتبتش.</div></div><div class="tiny" style="margin-top:6px">أي اقتراح مش بيتطبق من نفسه. لازم موافقتك.</div></div>
   <div class="section card"><h2>المنصات والمحافظ <span class="badge">تجريبي</span></h2>
     <div class="row"><span>أسعار السوق</span><span class="badge">حقيقية (OKX)</span></div>
     <div class="row"><span>Bybit</span><span class="tiny">غير مربوط، تجريبي</span></div>
@@ -68,16 +69,28 @@
   <div class="footer"><a href="/crypto-paper/" style="color:#9db0d1">صفحة النتائج الكاملة</a></div>
 </div>
 <script>
-function load(){fetch("/crypto-paper/data/summary.json?"+Date.now()).then(function(r){return r.json()}).then(function(s){
-var c=s.curve[s.curve.length-1],hold=c?c.hold:s.start_cash,pos=Object.entries(s.open_positions),cl=s.trades.filter(function(t){return t.side==="SELL"}).length;
-document.getElementById("eq").textContent="$"+s.equity.toFixed(2);document.getElementById("hold").textContent="$"+Number(hold).toFixed(2);
-var p=document.getElementById("pnl");p.textContent=s.pnl_pct+"%";p.className="value "+(s.pnl_pct>=0?"good":"bad");
+function J(u){return fetch(u+"?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
+function fmt(s){return s?"$"+s.equity.toFixed(2):"..."}
+function pc(s,el){var e=document.getElementById(el);if(!s){e.textContent="لسه";return}e.textContent=s.pnl_pct+"%";e.className="tiny "+(s.pnl_pct>=0?"good":"bad")}
+function load(){Promise.all([J("/crypto-paper/data/summary.json"),J("/crypto-paper/data/dip_summary.json"),J("/crypto-paper/data/review.json")]).then(function(r){
+var s=r[0],d=r[1],rv=r[2];if(!s){document.getElementById("upd").textContent="مش قادر أقرأ بيانات المحرك";return}
+var c=s.curve[s.curve.length-1],hold=c?c.hold:s.start_cash;
+document.getElementById("eq").textContent=fmt(s);document.getElementById("eq2").textContent=d?fmt(d):"يبدأ قريب";pc(s,"pnl");pc(d,"pnl2");
+document.getElementById("hold").textContent="$"+Number(hold).toFixed(2);
+var pos=Object.entries(s.open_positions).map(function(e){return["اختراق",e]}).concat(d?Object.entries(d.open_positions).map(function(e){return["نزول",e]}):[]);
+var all=s.trades.map(function(t){t.s="اختراق";return t}).concat(d?d.trades.map(function(t){t.s="نزول";return t}):[]);
+var cl=all.filter(function(t){return t.side==="SELL"}).length;
 document.getElementById("cnt").textContent=pos.length+" / "+cl;
-document.getElementById("upd").textContent="آخر تحديث: "+s.updated+" UTC · بدأ: "+s.started+" UTC"+(s.halted?" · متوقف تلقائيا (حد الخسارة)":"");
-document.getElementById("mode").textContent=s.halted?"متوقف":"ورقي فقط";
-if(s.trades.length)document.getElementById("tr").innerHTML=s.trades.slice(-10).reverse().map(function(t){var why={breakout:"اختراق قوي",stop:"وقف خسارة",time:"انتهى الوقت"}[t.why]||t.why;return '<div class="row"><span>'+t.coin+" "+(t.side==="BUY"?"شراء":"بيع")+' <span class="tiny">'+why+" · "+t.time+'</span></span><span class="'+((t.pnl||0)>=0?"good":"bad")+'">'+(t.pnl!==undefined?t.pnl.toFixed(3):"")+"</span></div>"}).join("");
-if(pos.length)document.getElementById("op").innerHTML=pos.map(function(e){return '<div class="row"><span>'+e[0]+'</span><span class="tiny">دخول '+e[1].entry.toPrecision(4)+"</span></div>"}).join("");
-}).catch(function(){document.getElementById("upd").textContent="مش قادر أقرأ بيانات المحرك"})}
+document.getElementById("upd").textContent="آخر تحديث: "+s.updated+" UTC · بدأ: "+s.started+" UTC"+((s.halted||(d&&d.halted))?" · متوقف تلقائيا (حد الخسارة)":"");
+document.getElementById("mode").textContent=(s.halted||(d&&d.halted))?"متوقف":"ورقي فقط";
+var W={breakout:"اختراق قوي",dip:"نزول وبدأ يرتد",stop:"وقف خسارة",time:"انتهى الوقت",target:"هدف الربح"};
+all.sort(function(a,b){return a.time<b.time?1:-1});
+if(all.length)document.getElementById("tr").innerHTML=all.slice(0,12).map(function(t){return '<div class="row"><span>['+t.s+'] '+t.coin+" "+(t.side==="BUY"?"شراء":"بيع")+' <span class="tiny">'+(W[t.why]||t.why)+" · "+t.time+'</span></span><span class="'+((t.pnl||0)>=0?"good":"bad")+'">'+(t.pnl!==undefined?t.pnl.toFixed(3):"")+"</span></div>"}).join("");
+if(pos.length)document.getElementById("op").innerHTML=pos.map(function(e){return '<div class="row"><span>['+e[0]+'] '+e[1][0]+'</span><span class="tiny">دخول '+e[1][1].entry.toPrecision(4)+"</span></div>"}).join("");
+if(rv){var h=rv.lessons.map(function(x){return '<div class="tiny" style="margin:6px 0">'+x+"</div>"}).join("");
+if(rv.proposals.length)h+='<div class="tiny" style="margin-top:8px"><b>اقتراحات (تجريبية، مش موثوقة لو مكتوب كده)</b></div>'+rv.proposals.map(function(p){return '<div class="tiny">'+p.strategy+": "+p.param+" من "+p.current+" إلى "+p.proposed+" · صفقات الاختبار "+p.test_trades+(p.reliable?" · موثوق":" · مش موثوق")+"</div>"}).join("");
+h+='<div class="tiny" style="margin-top:6px">آخر مراجعة: '+rv.generated+" UTC</div>";document.getElementById("rv").innerHTML=h}
+})}
 load();setInterval(load,300000);
 </script>
 
