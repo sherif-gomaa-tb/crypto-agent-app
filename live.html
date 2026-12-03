@@ -94,5 +94,6 @@ h+='<div class="tiny" style="margin-top:6px">آخر مراجعة: '+rv.generated
 load();setInterval(load,300000);
 </script>
 
+<script>fetch("/crypto-paper/data/notes.json?"+Date.now()).then(function(r){return r.json()}).then(function(n){var d=document.createElement("div");d.style.cssText="background:#1a222c;border-radius:12px;padding:14px;margin:10px auto;max-width:640px;color:#e6e6e6;font-family:system-ui";d.innerHTML="<b>ليه كده؟ (شرح مبسط)</b>"+n.notes.map(function(x){return "<details style='margin:6px 0'><summary>"+x.title+"</summary><p style='white-space:pre-wrap;line-height:1.6'>"+x.body+"</p></details>"}).join("");document.body.appendChild(d)}).catch(function(){});</script>
 </body>
 </html>
