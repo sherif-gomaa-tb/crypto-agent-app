@@ -17,7 +17,7 @@
     .top{display:flex;justify-content:space-between;align-items:center;padding-top:12px}
     .brand{font-weight:800;font-size:22px}.sub{color:var(--muted);font-size:13px}
     .pill{padding:8px 12px;border-radius:999px;background:rgba(79,163,255,.14);color:#bcd8ff;font-size:12px;border:1px solid rgba(79,163,255,.28)}
-    .hero{margin-top:16px;background:radial-gradient(circle at top right,#1f4d88 0,#132443 36%,#10182c 75%);border:1px solid #203253;border-radius:24px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+    .hero{margin-top:14px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-inline-end:6px}
     .hero h1{font-size:24px;margin:0 0 8px}.hero p{margin:0;color:#c8d7f0;line-height:1.55}
     .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
     .card{background:rgba(17,26,47,.88);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -44,56 +44,47 @@
 <div id="gate"><div style="font-size:20px;font-weight:700">أدخل الكود</div><input id="gpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button id="gbtn">دخول</button><p id="gmsg"></p></div>
 <script>(function(){var H="4310c6f19806b6af232a2f2ef88a313b9c5b9357b891f4dffb99342b54abd79a",S="cagent-v1:";async function go(){var v=document.getElementById("gpin").value,b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(S+v)),x=Array.from(new Uint8Array(b)).map(function(c){return c.toString(16).padStart(2,"0")}).join("");if(x===H){localStorage.setItem("ca_unlock",H);document.documentElement.className=""}else{document.getElementById("gmsg").textContent="الكود غلط";document.getElementById("gpin").value=""}}document.getElementById("gbtn").onclick=go;document.getElementById("gpin").addEventListener("keydown",function(e){if(e.key==="Enter")go()})})();</script>
 <div class="wrap">
-  <div class="top"><div><div class="brand">Crypto Agent</div><div class="sub">مربوط بالمحرك الورقي</div></div><div class="pill" id="mode">ورقي فقط</div></div>
-  <div class="hero">
-    <h1>تداول ورقي على أسعار حقيقية (استراتيجيتين)</h1>
-    <p>الأرقام دي جاية من المحرك الشغال كل ساعة على GitHub. مفيش فلوس حقيقية ولا أوامر حقيقية. أي حاجة مكتوب عليها "تجريبي" لسه شكل بس.</p>
-    <div class="btns"><button class="danger" onclick="location.href='https://github.com/sherif-gomaa-tb/crypto-paper/actions/workflows/paper.yml'">إيقاف المحرك</button><button class="primary" onclick="load()">تحديث</button></div>
-    <div class="tiny" style="margin-top:8px">زر الإيقاف بيفتح صفحة GitHub: ... > Disable workflow. أو قولي أنا وأوقفه.</div>
-  </div>
+  <div class="top"><div class="brand">Crypto Agent</div><div class="pill"><span class="dot" id="dot"></span><span id="mode">يعمل</span></div></div>
+  <div class="hero"><div class="btns" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="danger" onclick="location.href='https://github.com/sherif-gomaa-tb/crypto-paper/actions/workflows/paper.yml'">إيقاف المحرك</button><button class="primary" onclick="load()">تحديث</button></div></div>
   <div class="stats">
-    <div class="card"><div class="label">اختراق (Breakout)</div><div class="value" id="eq">...</div><div class="tiny" id="pnl">...</div></div>
-    <div class="card"><div class="label">شراء النزول (Dip)</div><div class="value" id="eq2">...</div><div class="tiny" id="pnl2">...</div></div>
+    <div class="card"><div class="label">اختراق</div><div class="value" id="eq">...</div><div class="tiny" id="pnl">...</div></div>
+    <div class="card"><div class="label">شراء النزول</div><div class="value" id="eq2">...</div><div class="tiny" id="pnl2">...</div></div>
+    <div class="card"><div class="label">اختراق بموافقة المستشارين</div><div class="value" id="eq3">...</div><div class="tiny" id="pnl3">...</div></div>
+    <div class="card"><div class="label">نزول بموافقة المستشارين</div><div class="value" id="eq4">...</div><div class="tiny" id="pnl4">...</div></div>
     <div class="card"><div class="label">لو اشتريت وسبت</div><div class="value" id="hold">...</div></div>
     <div class="card"><div class="label">مفتوحة / مقفولة</div><div class="value" id="cnt" style="font-size:18px">...</div></div>
   </div>
-  <div class="section card"><h2>آخر الصفقات وسببها</h2><div id="tr"><div class="tiny">لسه مفيش صفقات.</div></div></div>
+  <div class="section card"><h2>آخر الصفقات</h2><div id="tr"><div class="tiny">لسه مفيش صفقات.</div></div></div>
   <div class="section card"><h2>الصفقات المفتوحة</h2><div id="op"><div class="tiny">مفيش</div></div></div>
-  <div class="section card"><h2>المراجعة والدروس <span class="badge">اقتراحات فقط</span></h2><div id="rv"><div class="tiny">لسه أول مراجعة ما اتكتبتش.</div></div><div class="tiny" style="margin-top:6px">أي اقتراح مش بيتطبق من نفسه. لازم موافقتك.</div></div>
-  <div class="section card"><h2>المنصات والمحافظ <span class="badge">تجريبي</span></h2>
-    <div class="row"><span>أسعار السوق</span><span class="badge">حقيقية (OKX)</span></div>
-    <div class="row"><span>Bybit</span><span class="tiny">غير مربوط، تجريبي</span></div>
-    <div class="row"><span>محافظ EVM</span><span class="tiny">تجريبي</span></div>
-  </div>
-  <div class="section card"><h2>حالة المحرك</h2><div class="tiny" id="upd">...</div><div class="tiny" style="margin-top:6px">رسوم 0.1% وانزلاق 0.1% محسوبين. ده اختبار مش وعد بربح.</div></div>
-  <div class="footer"><a href="/crypto-paper/" style="color:#9db0d1">صفحة النتائج الكاملة</a></div>
+  <div class="section card"><h2>المراجعة</h2><div id="rv"><div class="tiny">...</div></div></div>
+  <div class="footer"><a href="/crypto-paper/" style="color:#9db0d1">كل النتائج</a><div class="tiny" id="upd" style="margin-top:6px">...</div><div class="tiny" style="margin-top:6px">الأرصدة محاكاة بأسعار السوق الحقيقية.</div></div>
 </div>
 <script>
 function J(u){return fetch(u+"?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
 function fmt(s){return s?"$"+s.equity.toFixed(2):"..."}
-function pc(s,el){var e=document.getElementById(el);if(!s){e.textContent="لسه";return}e.textContent=s.pnl_pct+"%";e.className="tiny "+(s.pnl_pct>=0?"good":"bad")}
-function load(){Promise.all([J("/crypto-paper/data/summary.json"),J("/crypto-paper/data/dip_summary.json"),J("/crypto-paper/data/review.json")]).then(function(r){
-var s=r[0],d=r[1],rv=r[2];if(!s){document.getElementById("upd").textContent="مش قادر أقرأ بيانات المحرك";return}
+function pc(s,el){var e=document.getElementById(el);if(!s){e.textContent="يبدأ قريب";return}e.textContent=s.pnl_pct+"%";e.className="tiny "+(s.pnl_pct>=0?"good":"bad")}
+function load(){Promise.all([J("/crypto-paper/data/summary.json"),J("/crypto-paper/data/dip_summary.json"),J("/crypto-paper/data/review.json"),J("/crypto-paper/data/summary_g.json"),J("/crypto-paper/data/dip_g_summary.json")]).then(function(r){
+var s=r[0],d=r[1],rv=r[2],g=r[3],dg=r[4];if(!s){document.getElementById("upd").textContent="مش قادر أقرأ بيانات المحرك";return}
 var c=s.curve[s.curve.length-1],hold=c?c.hold:s.start_cash;
-document.getElementById("eq").textContent=fmt(s);document.getElementById("eq2").textContent=d?fmt(d):"يبدأ قريب";pc(s,"pnl");pc(d,"pnl2");
+document.getElementById("eq").textContent=fmt(s);document.getElementById("eq2").textContent=d?fmt(d):"...";document.getElementById("eq3").textContent=fmt(g);document.getElementById("eq4").textContent=fmt(dg);
+pc(s,"pnl");pc(d,"pnl2");pc(g,"pnl3");pc(dg,"pnl4");
 document.getElementById("hold").textContent="$"+Number(hold).toFixed(2);
-var pos=Object.entries(s.open_positions).map(function(e){return["اختراق",e]}).concat(d?Object.entries(d.open_positions).map(function(e){return["نزول",e]}):[]);
-var all=s.trades.map(function(t){t.s="اختراق";return t}).concat(d?d.trades.map(function(t){t.s="نزول";return t}):[]);
+var books=[["اختراق",s],["نزول",d],["اختراق+م",g],["نزول+م",dg]].filter(function(b){return b[1]});
+var pos=[],all=[];books.forEach(function(b){Object.entries(b[1].open_positions).forEach(function(e){pos.push([b[0],e])});b[1].trades.forEach(function(t){t.s=b[0];all.push(t)})});
 var cl=all.filter(function(t){return t.side==="SELL"}).length;
 document.getElementById("cnt").textContent=pos.length+" / "+cl;
-document.getElementById("upd").textContent="آخر تحديث: "+s.updated+" UTC · بدأ: "+s.started+" UTC"+((s.halted||(d&&d.halted))?" · متوقف تلقائيا (حد الخسارة)":"");
-document.getElementById("mode").textContent=(s.halted||(d&&d.halted))?"متوقف":"ورقي فقط";
+var halted=books.some(function(b){return b[1].halted});
+document.getElementById("upd").textContent="آخر تحديث: "+s.updated+" UTC"+(halted?" · أحد الدفاتر متوقف تلقائيا (حد الخسارة)":"");
+document.getElementById("mode").textContent=halted?"متوقف جزئيا":"يعمل";document.getElementById("dot").style.background=halted?"#ffb84d":"#24c08b";
 var W={breakout:"اختراق قوي",dip:"نزول وبدأ يرتد",stop:"وقف خسارة",time:"انتهى الوقت",target:"هدف الربح"};
+var PN={BUY:"المستشارين: شراء",SELL:"المستشارين: بيع",HOLD:"المستشارين: انتظار"};
 all.sort(function(a,b){return a.time<b.time?1:-1});
-if(all.length)document.getElementById("tr").innerHTML=all.slice(0,12).map(function(t){return '<div class="row"><span>['+t.s+'] '+t.coin+" "+(t.side==="BUY"?"شراء":"بيع")+' <span class="tiny">'+(W[t.why]||t.why)+" · "+t.time+'</span></span><span class="'+((t.pnl||0)>=0?"good":"bad")+'">'+(t.pnl!==undefined?t.pnl.toFixed(3):"")+"</span></div>"}).join("");
-if(pos.length)document.getElementById("op").innerHTML=pos.map(function(e){return '<div class="row"><span>['+e[0]+'] '+e[1][0]+'</span><span class="tiny">دخول '+e[1][1].entry.toPrecision(4)+"</span></div>"}).join("");
-if(rv){var h=rv.lessons.map(function(x){return '<div class="tiny" style="margin:6px 0">'+x+"</div>"}).join("");
-if(rv.proposals.length)h+='<div class="tiny" style="margin-top:8px"><b>اقتراحات (تجريبية، مش موثوقة لو مكتوب كده)</b></div>'+rv.proposals.map(function(p){return '<div class="tiny">'+p.strategy+": "+p.param+" من "+p.current+" إلى "+p.proposed+" · صفقات الاختبار "+p.test_trades+(p.reliable?" · موثوق":" · مش موثوق")+"</div>"}).join("");
+if(all.length)document.getElementById("tr").innerHTML=all.slice(0,12).map(function(t){return '<div class="row"><span>['+t.s+'] '+t.coin.replace("-USDT","")+" "+(t.side==="BUY"?"شراء":"بيع")+' <span class="tiny">'+(W[t.why]||t.why)+(t.panel&&PN[t.panel]?" · "+PN[t.panel]:"")+" · "+t.time+'</span></span><span class="'+((t.pnl||0)>=0?"good":"bad")+'">'+(t.pnl!==undefined?t.pnl.toFixed(2):"")+"</span></div>"}).join("");
+if(pos.length)document.getElementById("op").innerHTML=pos.map(function(e){return '<div class="row"><span>['+e[0]+'] '+e[1][0].replace("-USDT","")+'</span><span class="tiny">دخول '+e[1][1].entry.toPrecision(4)+"</span></div>"}).join("");
+if(rv){var h=rv.lessons.slice(0,3).map(function(x){return '<div class="tiny" style="margin:6px 0">'+x.replace(/\s*\[راجع:[^\]]*\]/g,"")+"</div>"}).join("");
 h+='<div class="tiny" style="margin-top:6px">آخر مراجعة: '+rv.generated+" UTC</div>";document.getElementById("rv").innerHTML=h}
 })}
 load();setInterval(load,300000);
 </script>
-
-<script>fetch("/crypto-paper/data/notes.json?"+Date.now()).then(function(r){return r.json()}).then(function(n){var d=document.createElement("div");d.style.cssText="background:#1a222c;border-radius:12px;padding:14px;margin:10px auto;max-width:640px;color:#e6e6e6;font-family:system-ui";d.innerHTML="<b>ليه كده؟ (شرح مبسط)</b>"+n.notes.map(function(x){return "<details style='margin:6px 0'><summary>"+x.title+"</summary><p style='white-space:pre-wrap;line-height:1.6'>"+x.body+"</p></details>"}).join("");document.body.appendChild(d)}).catch(function(){});</script>
 </body>
 </html>
