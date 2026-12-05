@@ -1,6 +1,6 @@
 {
- "name": "Crypto Live",
- "short_name": "Crypto Live",
+ "name": "gpt 1",
+ "short_name": "gpt 1",
  "start_url": "./live.html",
  "display": "standalone",
  "background_color": "#08101f",
