@@ -64,7 +64,7 @@
 function T(s){if(!s)return"";var d=new Date(String(s).replace(" ","T")+(String(s).length<=16?":00":"")+"Z");if(isNaN(d))return s;var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",day:"2-digit",month:"2-digit",hour:"numeric",minute:"2-digit",hour12:true}).formatToParts(d).forEach(function(x){p[x.type]=x.value});return p.day+"/"+p.month+" "+p.hour+":"+p.minute+" "+(String(p.dayPeriod).toLowerCase()==="am"?"ص":"م")}
 function J(u){return fetch(u+"?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
 function fmt(s){return s?"$"+s.equity.toFixed(2):"..."}
-function pc(s,el){var e=document.getElementById(el);if(!s){e.textContent="يبدأ قريب";return}e.textContent=s.pnl_pct+"%";e.className="tiny "+(s.pnl_pct>=0?"good":"bad")}
+function pc(s,el){var e=document.getElementById(el);if(!s){e.textContent="يبدأ قريب";return}if(s.pnl_pct==null){e.textContent=(s.status_label||"—");e.className="tiny";return}e.textContent=s.pnl_pct+"%";e.className="tiny "+(s.pnl_pct>=0?"good":"bad")}
 function load(){Promise.all([J("/crypto-paper/data/summary.json"),J("/crypto-paper/data/dip_summary.json"),J("/crypto-paper/data/review.json"),J("/crypto-paper/data/summary_g.json"),J("/crypto-paper/data/dip_g_summary.json")]).then(function(r){
 var s=r[0],d=r[1],rv=r[2],g=r[3],dg=r[4];if(!s){document.getElementById("upd").textContent="مش قادر أقرأ بيانات المحرك";return}
 var c=s.curve[s.curve.length-1],hold=c?c.hold:s.start_cash;
